@@ -1,0 +1,64 @@
+{
+  "id": "PC-002756",
+  "no": 2756,
+  "title": "Experimental observation and lifetime reduction of nuclear hyperfine mixing in highly charged thorium-229 ions",
+  "summary": "In hydrogen-like (229Th89+) and lithium-like (229Th87+) thorium-229 ions, the magnetic field of the unpaired 1s or 2s electron at the nucleus mixes the two hyperfine…",
+  "statement": "In hydrogen-like (229Th89+) and lithium-like (229Th87+) thorium-229 ions, the magnetic field of the unpaired 1s or 2s electron at the nucleus mixes the two hyperfine levels with total angular momentum F = 2 that belong to the 5/2+ nuclear ground state and to the 3/2+ isomer at about 8.36 eV (nuclear hyperfine mixing, NHM). Because the isomer energy is tiny compared with the electronic excitation energies of these ions while their hyperfine splittings reach a sizeable fraction of an eV, the mixing lends electronic magnetic-dipole strength to the nuclear transition. Theory predicts that the radiative lifetime of the isomer, of order 1e3 s for the bare nucleus, is reduced by about five orders of magnitude in the H-like ion and about four in the Li-like ion, and that NHM shifts the F = 2 levels and opens electro-nuclear transitions that would otherwise be forbidden. NHM has not yet been measured in any atom or atomic ion. Problem: observe NHM experimentally in H-like or Li-like 229Th (for example in a storage ring, an ion trap or an electron-beam ion trap) by measuring the NHM-shortened isomer lifetime, the NHM-induced level shifts or NHM-enabled transition rates, and compare the results with the theoretical predictions.",
+  "field": "atomic_molecular",
+  "sub": "precision-measurement",
+  "also": [
+    "nuclear",
+    "optics_photonics"
+  ],
+  "tags": [
+    "thorium-229",
+    "nuclear hyperfine mixing",
+    "highly charged ions",
+    "heavy-ion storage rings",
+    "isomer radiative lifetime",
+    "nuclear clock"
+  ],
+  "type": "numerical_bound",
+  "status": "open",
+  "recently_solved": false,
+  "year": 1993,
+  "evidence": "E3",
+  "tier": "research_frontier",
+  "checked": "2026-12-01",
+  "sources": [
+    {
+      "title": "Excitation and probing of low-energy nuclear states at high-energy storage rings",
+      "venue": "Phys. Rev. Research 5, 023134 (2023)",
+      "year": 2022,
+      "url": "https://arxiv.org/abs/2208.05042",
+      "role": "posed"
+    },
+    {
+      "title": "[2608.08133] Thorium-229 in its Highest Charge States: Single-Ion Nuclear Clocks for Tests of Fundamental Interactions",
+      "venue": "arXiv:2608.08133",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2608.08133",
+      "role": "progress"
+    },
+    {
+      "title": "[2606.15180] Simultaneous Determination of Multiple Nuclear Parameters of 229Th Using Highly Charged Ions",
+      "venue": "arXiv:2606.15180",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2606.15180",
+      "role": "restated as open"
+    }
+  ],
+  "verification": "expert",
+  "settled": [
+    {
+      "text": "Reports in-flight production and accumulation of ~10^5 H-like 229Th89+ ions in the GSI ESR storage ring and initial deceleration to 190 MeV/u toward HITRAP trapping, while spectroscopy and NHM lifetime measurements remain in preparation.",
+      "url": "https://arxiv.org/abs/2608.08133",
+      "locator": "End Matter"
+    }
+  ],
+  "still_open": "In hydrogen-like (229Th89+) and lithium-like (229Th87+) thorium-229 ions, the magnetic field of the unpaired 1s or 2s electron at the nucleus mixes the two hyperfine levels with total angular momentum F = 2 that belong to the 5/2+ nuclear ground state and to the 3/2+ isomer at about 8.36 eV…",
+  "still_open_source": {
+    "url": "https://arxiv.org/abs/2606.15180",
+    "locator": "Evaluation of uncertainty in nuclear parameters, p. 3"
+  }
+}

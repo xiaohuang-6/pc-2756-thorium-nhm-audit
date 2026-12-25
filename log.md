@@ -1,0 +1,32 @@
+# Research and Verification Log — PC-2756
+
+Chronological record of real investigation, compute, audit, and verification milestones (cluster paths and account identifiers redacted).
+
+1. **Duplicate & archive intake (2026-12-25).**
+   - Checked `OpenRSI-Foundation/physics-commons` (`--state all`) and `commons_contributions.json`: confirmed zero prior `xiaohuang-6` or third-party submissions for `PC-2756`.
+   - Inspected archived `problem.json`, `README.md`, `solve.py`, and all 6 JSON shards (`results_0..5.json`, `2,048` rows each = `12,288` total rows). Confirmed archive text files are clean of scheduler/path identifiers.
+   - Copied `problem.json`, `README.md`, `solve.py` and created lossless `gzip -9 -n` copies of `results_0..5.json` with SHA-256 round-trip checks recorded in `data/archive_manifest.json` (submission script and empty logs omitted).
+
+2. **Primary-source LaTeX inspection (2026-12-25).**
+   - Downloaded and inspected full arXiv LaTeX sources for all three cited sources on the PC-2756 card:
+     - `arXiv:2208.05042` (Jin et al., *Phys. Rev. Research* **5**, 023134 (2023));
+     - `arXiv:2608.08133` (Brandau et al., 2026);
+     - `arXiv:2606.15180` (Zheng et al., 2026, main + Supplemental Material).
+   - Also downloaded and inspected `arXiv:2109.01642` (Shabaev et al., *Phys. Rev. Lett.* **128**, 043001 (2022), main + Supplemental Material), plus abstracts of `arXiv:2406.18719` (Zhang et al., 2024) and `arXiv:1606.07105` (Tkalya & Nikolaev, 2016).
+
+3. **Symbolic, matrix, and primary-source forensic audits (2026-12-25).**
+   - Proved Shabaev et al. (2022) Eqs. (9)–(13) and Eq. (15) $g$ factor from Edmonds Eqs. (7.1.6)–(7.1.8) and cross-checked with an independent $20 \times 20$ uncoupled-basis diagonalization (invariant under $d \to -d$). Uncovered that all 75 tabulated rates in `arXiv:2109.01642` SM Table IV match the flipped sign $b\,d > 0$ ($\le 0.578\%$) rather than physical $b\,d < 0$ (up to `101.94%` difference in $^{229}\mathrm{Th}^{85+}$).
+   - Audited `arXiv:2606.15180` Eqs. (1)–(14), (S31)–(S35), (S46)–(S50), and Tables I, S1, S2, S4. Discovered four concrete discrepancies: (a) `39 T_m^2 - 14 T_g^2` vs exact `10 T_g^2 + 15 T_m^2` in $R_1, R_2$ (`+35.92 GHz` bias in $\omega_n$, `2.60x` error in $\partial\omega_n/\partial\varepsilon_{g,1s}$, `1550.5 -> 1574.3 GHz` in $\Delta\omega_n$); (b) Table S1 `8,226(5)` vs `8,266(5) GHz` typo actually used in computing `1.440e-3 s^-1`; (c) Table S1 intermanifold $\lvert M_{i\to f}\rvert$ computed with uncorrected $T_{2s(3s)}^{(0)}$; (d) Eq. (S31) sign flip on the $2_m \to 2_g$ interference term.
+   - Audited `arXiv:2608.08133` p. 3: exact $\Delta E_{\mathrm{NHM}}$ ratio $89^+/87^+$ is `36.14` ($\approx \eta_{21}^{-2} = 36.64$), vs quoted `~3900` (`107.9x` discrepancy). Computed point-nucleus $K_\alpha^{\mathrm{HFS}}$ and $K_\alpha^{\mathrm{NHM}}$ (fixed $d$).
+
+4. **Slurm CPU full replay, strong-mixing sweep, and 80-dps Arb certifications (2026-12-25).**
+   - First Slurm CPU run (job `63909701`, 13.57 s, 4 CPU cores, single-threaded BLAS) caught two discrepancies in the draft certificate script: a manual typo in the nuclear sum-rule RHS (`-8/45` instead of `-2/5`, residual `1/1800 = 0.000555556`) and a state-dependent-BW mismatch (`6.80e-6`) in the single-$C_{\mathrm{pos}}$ `g`-factor sign check.
+   - Corrected both and re-ran on a Slurm CPU node (job `63909723`, 13.85 s, 4 CPU cores, single-threaded BLAS):
+     - Replayed **12,288 / 12,288** archived rows bit-identically (`max_det_rel_err = 0.0`, `max_rng_replay_rel = 0.0`).
+     - Verified $20 \times 20$ diagonalization vs Theorem 1 across 200 strong-mixing parameter sets (`max_abs_b = 0.697`): `max_energy_rel_err = 1.11e-14`, `max_rate_rel_err = 6.54e-11`, `max_g_abs_err = 3.11e-15`, `g_sign_err = 3.33e-16`, `max_phase_flip_rel_diff = 0.0`.
+     - Validated exact uncensored Gamma quantiles, UMVUE rate bias, type-I right-censored Fisher CRLB, optimal window roots, and exact $3\sigma$ sign-test sample sizes (`23`, `1,751`, `46,641`).
+     - Built 80-dps `python-flint` Arb and `mpmath` certificates (`nuc_res = 1.58133e-81`, `el_res = 0.0`, `thm4_bound_holds = true`).
+
+5. **Packaging and verification gates (2026-12-25).**
+   - Assembled `solve_fixed.py`, `verify.py`, `verify.sh`, `summary.json`, `manifest.json`, `trace/events.jsonl`, `check_output.txt`.
+   - Verified `PYTHONDONTWRITEBYTECODE=1 bash verify.sh` x2 byte-identical, tamper suite (`12/12` caught), `PYC_COUNT=0`, `LEAK_HITS=0` (plain + decompressed `.gz`), balanced `$` delimiters in all Markdown files, noreply commit, GitHub push, HTTP 200 check on raw `manifest.json`, and fresh clean-clone `verify.sh` replay.

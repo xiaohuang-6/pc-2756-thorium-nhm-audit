@@ -1,0 +1,11 @@
+{"event":"session_start","ts":"2026-12-25T23:38:08Z","problem":"PC-002756","note":"Started PC-2756 Grade-A audit and theorem package (paths/account redacted)."}
+{"event":"duplicate_check","ts":"2026-12-25T23:38:15Z","repo":"OpenRSI-Foundation/physics-commons","existing_pc2756_issues":0,"existing_commons_contributions":0}
+{"event":"archive_intake","ts":"2026-12-25T23:38:20Z","shards":6,"rows_per_shard":2048,"total_rows":12288,"mc_draws":4096,"decays_per_draw":512}
+{"event":"primary_sources_fetched","ts":"2026-12-25T23:39:10Z","arxiv_ids":["2208.05042","2608.08133","2606.15180","2109.01642","2406.18719","1606.07105"],"mode":"full LaTeX e-print for first 4; abstracts for last 2"}
+{"event":"archive_forensic_check","ts":"2026-12-25T23:39:40Z","max_det_rel_err":0.0,"max_mc_q97p5_rel_err":0.008038,"true_tau_in_mc95ci":"12288/12288"}
+{"event":"errata_audit_shabaev_2022","ts":"2026-12-25T23:41:30Z","arxiv":"2109.01642","table":"SM Table IV (75 rates)","max_rel_diff_flip_pct":0.578,"max_rel_diff_phys_pct":101.94}
+{"event":"errata_audit_zheng_2026","ts":"2026-12-25T23:42:10Z","arxiv":"2606.15180","r1r2_bias_wn_ghz":35.9162,"dwn_exact_ghz":1574.3,"dwn_bug_ghz":1550.5,"table_S1_typo_ghz":"8226 vs 8266","eq_S31_sign_error":true}
+{"event":"errata_audit_brandau_2026","ts":"2026-12-25T23:43:00Z","arxiv":"2608.08133","exact_dE_NHM_ratio_89_87":36.14,"published_ratio":3900.0}
+{"event":"slurm_cpu_run_1","ts":"2026-12-25T23:46:43Z","job_id":"63909701","elapsed_s":13.57,"status":"caught nuclear sum-rule draft RHS typo (-8/45 vs -2/5) and single-C_pos BW mismatch in g-factor sign check"}
+{"event":"slurm_cpu_run_2","ts":"2026-12-25T23:47:22Z","job_id":"63909723","elapsed_s":13.85,"rng_exact_matches":12288,"sweep_sets":200,"max_rate_rel_err":6.54e-11,"g_sign_err":3.33e-16,"nuc_sum_rule_res":1.58133e-81,"el_sum_rule_res":0.0}
+{"event":"thm4_exact_polynomial_proof","ts":"2026-12-25T23:48:30Z","identity":"64*(2 - u*(u+1)*((11-3*u^2)/8)^2) == (u-1)^2 * Q(u)","min_Q_on_interval":120}

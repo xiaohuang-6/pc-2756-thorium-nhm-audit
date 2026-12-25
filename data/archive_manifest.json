@@ -1,0 +1,69 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 812,
+      "sha256": "7c5d80adf4f09988aed0d3a6805d0b9c4a2b96c6ecb0db6b8567a5bdbb56ecec"
+    },
+    "problem.json": {
+      "bytes": 3758,
+      "sha256": "a2f1ac39598668cf9b27112a13937c242138b0dd0d2fe6cf1d8fe216837e929a"
+    },
+    "results_0.json.gz": {
+      "bytes": 155143,
+      "decompressed_bytes": 519513,
+      "decompressed_name": "results_0.json",
+      "decompressed_sha256": "202755f582395dded62ffda00927b6621a296bff7c167c772a7ee48a24f0daad",
+      "sha256": "24bee6f3950f7027120b63bb264ed8911c066518d8698989d35c017c9d56bcb7"
+    },
+    "results_1.json.gz": {
+      "bytes": 151055,
+      "decompressed_bytes": 518862,
+      "decompressed_name": "results_1.json",
+      "decompressed_sha256": "049aef3483fead479a76b37fdd18176be1ddbc8d0e3fd22ad10a57e53b16ab81",
+      "sha256": "af73534b0cba3626d9b337a62ef3ba0315d457d7b0012d595aaf23bc5d497350"
+    },
+    "results_2.json.gz": {
+      "bytes": 157275,
+      "decompressed_bytes": 527558,
+      "decompressed_name": "results_2.json",
+      "decompressed_sha256": "9e13e5e90af6ba96c97192b21a0ba2383f04a8d12e5717ce50dd17b6c92759a9",
+      "sha256": "df5cff304fb6abc68162adc56f57d313f60a5c39116da7fcca1196550fb53cb6"
+    },
+    "results_3.json.gz": {
+      "bytes": 154423,
+      "decompressed_bytes": 523304,
+      "decompressed_name": "results_3.json",
+      "decompressed_sha256": "5728d079827a80a97a157bc424eebc80d62646f658d70c4f5e3eb6342f83e7a9",
+      "sha256": "18c6efa36957c9f6c562232456e43982ae65e9a69bec4753dd61e0fc674c6699"
+    },
+    "results_4.json.gz": {
+      "bytes": 158975,
+      "decompressed_bytes": 538496,
+      "decompressed_name": "results_4.json",
+      "decompressed_sha256": "7e828124e8c7cd86227ffbd66ef74f889ed553cfacacf7934cff3f199163a520",
+      "sha256": "b11af3fdbebb03f749a3ce3a4582912d7465b479fc0fe955edb40fc898e96736"
+    },
+    "results_5.json.gz": {
+      "bytes": 156432,
+      "decompressed_bytes": 531720,
+      "decompressed_name": "results_5.json",
+      "decompressed_sha256": "92dd3e717db58540d83e08d9b9e804dd7fbc9d40c286e0b184e2e46ad5e6eefa",
+      "sha256": "081e88be56fe0ae6c07af6082fb10de0fc27b34e4b50ed2cccf518cc812e2889"
+    },
+    "solve.py": {
+      "bytes": 1337,
+      "sha256": "53c112c6d699ae41eb4e195e4e4f3f160e2fc17677bd93914eed900554c3d324"
+    }
+  },
+  "original_compute_parameters": {
+    "array_tasks": "0-5",
+    "cores_per_task": 128,
+    "decays_per_draw": 512,
+    "mc_draws_per_row": 4096,
+    "python_version": "3.13-26.11.0",
+    "rows_per_shard": 2048,
+    "total_rows": 12288,
+    "walltime_limit": "01:00:00"
+  },
+  "source_note": "Lossless copies of the archived PC-2756 package (submission script and empty scheduler logs omitted to avoid cluster metadata)."
+}
