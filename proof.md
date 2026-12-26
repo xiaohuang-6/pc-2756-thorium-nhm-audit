@@ -2,7 +2,7 @@
 
 **Problem:** PC-002756 — *Experimental observation and lifetime reduction of nuclear hyperfine mixing in highly charged thorium-229 ions*.
 
-> **Scope and honesty boundary.** This document is a **partial result**. It does **not** report an experimental observation of nuclear hyperfine mixing (NHM) in hydrogen-like $^{229}\mathrm{Th}^{89+}$ or lithium-like $^{229}\mathrm{Th}^{87+}$ in a storage ring, ion trap, or electron-beam ion trap; the full experimental problem remains open (`arXiv:2608.08133`, End Matter; `arXiv:2606.15180`, p. 3). All calculations below use the cited primary-source atomic/nuclear inputs (`arXiv:2109.01642`, `arXiv:2208.05042`, `arXiv:2606.15180`, `arXiv:2608.08133`) rather than new *ab initio* many-body QED or microscopic nuclear-structure calculations.
+> **Scope and honesty boundary.** This document is a **partial result**. It does **not** report an experimental observation of nuclear hyperfine mixing (NHM) in hydrogen-like $^{229}\mathrm{Th}^{89+}$ or lithium-like $^{229}\mathrm{Th}^{87+}$ in a storage ring, ion trap, or electron-beam ion trap; the full experimental problem remains open (`arXiv:2608.08133`, End Matter; `arXiv:2606.15180`, p. 3). The claimed result centers on reproducible corrections to published values in `arXiv:2109.01642`, `arXiv:2606.15180`, and `arXiv:2608.08133`, using Theorem 1 as an independent check of Shabaev et al. Eqs. (9)–(13) and (15) and Theorem 2 as an exact inversion audit of Zheng et al. Eqs. (1)–(14). Theorems 3 and 4 and the 12,288-row toy-archive replay are provided as supporting background only. All calculations use the cited primary-source atomic/nuclear inputs (`arXiv:2109.01642`, `arXiv:2208.05042`, `arXiv:2606.15180`, `arXiv:2608.08133`) rather than new *ab initio* many-body QED or microscopic nuclear-structure calculations.
 
 ---
 
@@ -27,7 +27,7 @@ $$
 
 ---
 
-## Theorem 1 (Exact $J=1/2$ NHM Diagonalization, Coherent $M1$ Rates, Phase-Invariant Interference Sign, Sum Rules, and Relativistic Dirac Enhancement)
+## Theorem 1 (Independent Verification of Shabaev et al. Eqs. (9)–(13) and (15): $J=1/2$ NHM Diagonalization, Interference Sign, Sum Rules, and Dirac Enhancement)
 
 **Statement.** For the coupled Hamiltonian $H = H_n + H_{\mathrm{HFI}}$ and radiative operator $\boldsymbol{\mu}^{\mathrm{rad}}$ on $\mathcal{H}_{20}$ (allowing state-dependent Bohr–Weisskopf-renormalized matrix elements $V_{11}, V_{22}, V_{21}$ with $\operatorname{sgn}(V_{21}/d) = -1$ when $\langle 3/2^+ \| \boldsymbol{\mu}^{(n)} \| 5/2^+ \rangle = -d\,\mu_N$):
 
@@ -97,7 +97,10 @@ $$
   - $r_{2s/1s} = 0.1743215127444\ldots$ ($\pm 2.52 \times 10^{-81}$), $r_{2p_{1/2}/1s} = 0.0529707139403\ldots$ ($\pm 4.91 \times 10^{-82}$), $r_{3s/1s} = 0.0517394203919\ldots$ ($\pm 1.40 \times 10^{-82}$).
   - Sum-rule residuals at 80 dps: `1.58e-81` (nuclear) and `0.0` (electronic).
 
-**Consequence — Sign discrepancy in `arXiv:2109.01642` SM Table IV.** While the analytical formulas Eqs. (9)–(13), Eq. (15), Table I, and Table II of Shabaev et al. (2022) are exact under $b\,d < 0$, all **75** tabulated transition rates in SM Table IV match the **flipped sign** $b\,d > 0$ to within `0.578%` (3-significant-figure rounding), whereas against the physical sign $b\,d < 0$ they differ by up to **`101.94%`** (factor of $2.02\times$ in $^{229}\mathrm{Th}^{85+}$ at $B(M1) = 0.005\text{ W.u.}$ for $2_{\mathrm{up}} \to 3_{\mathrm{low}}$: `0.001852` vs printed `0.00374 s^-1`). At $B(M1) = 0.022\text{ W.u.}$, the physical total lifetime of $\lvert I_m, F=1\rangle$ in $^{229}\mathrm{Th}^{85+}$ is `54.01 s` (vs `107.88 s` with flipped sign).
+**Consequence — Sign discrepancy in `arXiv:2109.01642` SM Table IV.** While the analytical formulas Eqs. (9)–(13), Eq. (15), Table I, and Table II of Shabaev et al. (2022) are verified exact under $b\,d < 0$, all **75** tabulated transition rates in SM Table IV match the **flipped sign** $b\,d > 0$ to within `0.578%` (3-significant-figure rounding). Relative to the physical sign $b\,d < 0$, the impact on the **two target ions of PC-2756** and on the non-target check ion is:
+- **$^{229}\mathrm{Th}^{89+}$ (target ion):** up to **`1.69%`** on the most affected individual branches ($2_{\mathrm{up}} \to 3_{\mathrm{low}}$ and $1_{\mathrm{up}} \to 2_{\mathrm{low}}$; `0.50%` on $2_{\mathrm{up}} \to 2_{\mathrm{low}}$, `0.27%` on $1_{\mathrm{up}} \to 2_{\mathrm{up}}$, `0.09%` on $3_{\mathrm{low}} \to 2_{\mathrm{low}}$), shifting total lifetimes by up to **`1.27%`** ($\tau_{1\mathrm{up}}$) and **`0.23%`** ($\tau_{2\mathrm{up}}$).
+- **$^{229}\mathrm{Th}^{87+}$ (target ion):** up to **`7.62%`** on $2_{\mathrm{up}} \to 3_{\mathrm{low}}$ and **`7.13%`** on $1_{\mathrm{up}} \to 2_{\mathrm{low}}$ (`1.52%` on $2_{\mathrm{up}} \to 2_{\mathrm{low}}$, `0.58%` on $1_{\mathrm{up}} \to 2_{\mathrm{up}}$, `0.11%` on $3_{\mathrm{low}} \to 2_{\mathrm{low}}$), shifting total lifetimes by up to **`7.32%`** ($\tau_{1\mathrm{up}}$) and **`1.57%`** ($\tau_{2\mathrm{up}}$).
+- **$^{229}\mathrm{Th}^{85+}$ (cross-check only — not asked about by PC-2756):** up to **`101.94%`** on $2_{\mathrm{up}} \to 3_{\mathrm{low}}$ (`0.001852` vs printed `0.00374 s^-1` at $B(M1) = 0.005\text{ W.u.}$), `50.77%` on $1_{\mathrm{up}} \to 2_{\mathrm{low}}$, and **`100.98%`** ($\sim 2.0\times$) on $\tau_{1\mathrm{up}}$ (`14.48%` on $\tau_{2\mathrm{up}}$). At $B(M1) = 0.022\text{ W.u.}$, the physical $\tau_{1\mathrm{up}}$ in $^{229}\mathrm{Th}^{85+}$ is `54.01 s` (vs `107.88 s` with flipped sign).
 
 ---
 
@@ -147,7 +150,9 @@ and $\omega_{\beta 3}$ obtained from $\omega_{\alpha 3}$ by $2s \to 3s$. Then:
 
 ---
 
-## Theorem 3 (Exact Finite-Sample Lifetime Quantiles, Type-I Censored Fisher Bound, Optimal Window, and Experimental Sign-Test Sample Sizes)
+## Theorem 3 (Background: Exact Finite-Sample Lifetime Quantiles, Type-I Censored Fisher Bound, Optimal Window, and Idealized Fixed-Nuisance Reference Counts)
+
+> **Scope clarification (revision 1).** This section is **supporting background** for the archived toy-model audit and lifetime-statistics formulas. The fixed-parameter count $N_{3\sigma}$ in item 3 below is **withdrawn as a claim about experimentally distinguishing the two interference signs $b\,d < 0$ vs. $b\,d > 0$**. It assumes $B(M1)$ and all atomic/nuclear inputs ($\mu_g, \mu_m, V_{21}/d, E_m, g_e$) are known exactly, and uses the median outcome (only ~50% statistical power) to compare two simple point rates.
 
 **Statement.** For $N$ independent exponential decay times $t_1,\dots,t_N \stackrel{\mathrm{i.i.d.}}{\sim} \operatorname{Exp}(\Gamma)$ with mean lifetime $\tau = 1/\Gamma$:
 
@@ -159,7 +164,7 @@ and $\omega_{\beta 3}$ obtained from $\omega_{\alpha 3}$ by $2s \to 3s$. Then:
    $$
    With cycle preparation overhead $T_{\mathrm{prep}} = c\,\tau$ ($c > 0$), the observation ratio $x = T/\tau$ maximizing Fisher information per unit wall-clock time, $(1 - e^{-x})/(x + c)$, is the **unique** positive root of the transcendental equation $e^x = 1 + x + c$.
 
-3. **Exact sample size for experimentally distinguishing $b\,d < 0$ vs $b\,d > 0$.** To reject the flipped-sign rate $\Gamma_{\mathrm{flip}}$ at one-sided significance $3\sigma$ ($\alpha = \Phi(-3)$) at the median outcome of the physical rate $\Gamma_{\mathrm{phys}}$, the minimal observed-decay count $N_{3\sigma}$ satisfies
+3. **Idealized fixed-nuisance reference count (not an experimental design claim).** For two known point rates $\Gamma_{\mathrm{phys}} > \Gamma_{\mathrm{flip}}$ with **zero uncertainty** on $B(M1)$ and all atomic inputs, the minimal observed-decay count $N_{3\sigma}$ for which the **median** outcome ($\sim 50\%$ power) under $\Gamma_{\mathrm{phys}}$ rejects $\Gamma_{\mathrm{flip}}$ at one-sided $3\sigma$ ($\alpha = \Phi(-3)$) satisfies
    $$
    \frac{\chi^2_{2N, 0.5}}{\Gamma_{\mathrm{phys}}} < \frac{\chi^2_{2N, \alpha}}{\Gamma_{\mathrm{flip}}} \quad (\Gamma_{\mathrm{phys}} > \Gamma_{\mathrm{flip}}),
    $$
@@ -167,14 +172,16 @@ and $\omega_{\beta 3}$ obtained from $\omega_{\alpha 3}$ by $2s \to 3s$. Then:
 
 **Proof.** Standard properties of $\operatorname{Gamma}(N, N/\tau) \stackrel{d}{=} (\tau/2N)\chi^2_{2N}$ and its inverse-gamma reciprocal give (1). Differentiating $\ell_1(\tau) = -\delta\ln\tau - \min(t, T)/\tau$ twice yields $\partial_\tau^2\ell_1 = \delta/\tau^2 - 2\min(t,T)/\tau^3$; taking expectations with $\mathbb{E}[\delta] = 1 - e^{-T/\tau}$ and $\mathbb{E}[\min(t,T)] = \tau(1 - e^{-T/\tau})$ gives $\mathcal{I}_{\mathrm{cens}} = (1 - e^{-T/\tau})/\tau^2$. Setting $\frac{d}{dx}[(1-e^{-x})/(x+c)] = 0$ simplifies to $e^{-x}(x+c) - (1-e^{-x}) = 0 \iff e^x = 1 + x + c$, which has a unique positive root because $g(x) = e^x - 1 - x - c$ satisfies $g(0) = -c < 0$, $g'(x) = e^x - 1 > 0$ for $x > 0$, and $g(\infty) = +\infty$. Condition (3) follows directly from monotonicity of $\chi^2_{2N,q}$ in $q$ and $N$. $\square$
 
-For the $\lvert I_m, F=1\rangle \to \lvert I_g, F=2\rangle_+$ branch at $B(M1) = 0.022\text{ W.u.}$ (`data/slurm_replay_summary.json`):
-- $^{229}\mathrm{Th}^{85+}$: `N_{3sigma} = 23` decays (asymptotic `19`), separating `54.01 s` from `107.88 s`;
-- $^{229}\mathrm{Th}^{87+}$: `N_{3sigma} = 1,751` decays (asymptotic `1,709`);
-- $^{229}\mathrm{Th}^{89+}$: `N_{3sigma} = 46,641` decays (asymptotic `46,425`) — comparable to the $\sim 10^5$ stored H-like ions already demonstrated at the GSI ESR (`arXiv:2608.08133`, End Matter).
+For the $\lvert I_m, F=1\rangle \to \lvert I_g, F=2\rangle_+$ branch at fixed $B(M1) = 0.022\text{ W.u.}$ (`data/slurm_replay_summary.json`), these idealized exact-nuisance, $\sim 50\%$-power counts are:
+- $^{229}\mathrm{Th}^{89+}$ (target ion): `N_{3sigma} = 46,641` (asymptotic `46,425`), comparing $\tau_{1\mathrm{up}} = 0.017734\text{ s}$ vs. $0.017932\text{ s}$ (`+1.12%`; $\tau_{2\mathrm{up}}$ shifts `-0.22%`).
+- $^{229}\mathrm{Th}^{87+}$ (target ion): `N_{3sigma} = 1,751` (asymptotic `1,709`), comparing $\tau_{1\mathrm{up}} = 0.719694\text{ s}$ vs. $0.770894\text{ s}$ (`+7.11%`; $\tau_{2\mathrm{up}}$ shifts `-1.58%`).
+- $^{229}\mathrm{Th}^{85+}$ (cross-check ion): `N_{3sigma} = 23` (asymptotic `19`), separating `54.01 s` from `107.88 s` (`+99.75%`).
+
+**Why these counts do *not* establish experimental distinguishability.** In $^{229}\mathrm{Th}^{89+}$ and $^{229}\mathrm{Th}^{87+}$, the sign-sensitive partial rates ($1_{\mathrm{up}}\to 2_{\mathrm{low}}$, $2_{\mathrm{up}}\to 3_{\mathrm{low}}$, $2_{\mathrm{up}}\to 2_{\mathrm{low}}$) scale linearly with $B(M1)$ ($\partial\ln w / \partial\ln B(M1) \approx 1.000$), giving total-lifetime sensitivities $\partial\ln\tau_{1\mathrm{up}}/\partial\ln B(M1) = -0.783$ ($^{229}\mathrm{Th}^{89+}$) and $-0.948$ ($^{229}\mathrm{Th}^{87+}$), and $\partial\ln\tau_{2\mathrm{up}}/\partial\ln B(M1) = -1.003$ and $-1.000$. Thus a relative uncertainty in $B(M1)$ (or in the Bohr–Weisskopf-renormalized $|V_{21}/d|^2$) of only **`1.43%`** ($^{229}\mathrm{Th}^{89+}$ $\tau_{1\mathrm{up}}$) or **`7.50%`** ($^{229}\mathrm{Th}^{87+}$ $\tau_{1\mathrm{up}}$) — and **`0.22%`** / **`1.58%`** for $\tau_{2\mathrm{up}}$ — completely mimics the entire sign flip. Published theoretical estimates of $B(M1)$ span `0.005–0.048 W.u.` (`arXiv:2109.01642`), and current experimental/atomic inputs carry uncertainties far exceeding the percent-level shifts in $^{229}\mathrm{Th}^{89+,87+}$ (`arXiv:2608.08133`, p. 3). Without propagating $B(M1)$ and atomic uncertainties (or canceling the leading $B(M1)$ factor via a branching ratio), $N_{3\sigma}$ is purely a fixed-parameter statistical reference, not an experimental requirement.
 
 ---
 
-## Theorem 4 (Perturbative Truncation Bounds and Fundamental-Constant Sensitivity of $\Delta E_{\mathrm{NHM}}$)
+## Theorem 4 (Background: Perturbative Truncation Bounds and Point-Nucleus Fundamental-Constant Sensitivity Estimate for $\Delta E_{\mathrm{NHM}}$)
 
 **Statement.** Let $b_0 = V_{21}/\Delta_{\mathrm{eff}}$ (with $x = |b_0| \ge 0$), and define the exact mixing magnitude $b(x) = \sqrt{\frac{1}{2} - \frac{1}{2}(1+4x^2)^{-1/2}}$ and dimensionless NHM shift $s(x) = \Delta E_{\mathrm{NHM}}/\lvert\Delta_{\mathrm{eff}}\rvert = \frac{1}{2}(\sqrt{1+4x^2} - 1)$.
 
@@ -184,7 +191,7 @@ For the $\lvert I_m, F=1\rangle \to \lvert I_g, F=2\rangle_+$ branch at $B(M1) =
    $$
    (For $^{229}\mathrm{Th}^{89+}$ at $B(M1) = 0.022\text{ W.u.}$, $x = 0.048711$, $b = 0.048538$, $x - b = 1.723 \times 10^{-4} \le \frac{3}{2}x^3 = 1.734 \times 10^{-4}$, certified at 80 dps in `python-flint` Arb.)
 
-2. **Analytic sensitivity of $\Delta E_{\mathrm{NHM}}$ to $\alpha$ and $m_e/m_p$ (answering the open question noted in `arXiv:2608.08133`, p. 3).** In the perturbative regime $x \ll 1$, $\Delta E_{\mathrm{NHM}} \simeq V_{21}^2/\Delta E_{\mathrm{nuc}}$ with $V_{21} \propto \alpha(\alpha Z)^3 A_{n\kappa}(\alpha Z)(m_e/m_p)\,d$. Referenced to an optical atomic clock (units of $\mathrm{Ry} \propto \alpha^2 m_e c^2$), the point-nucleus logarithmic derivative of a hyperfine splitting is $K_\alpha^{\mathrm{HFS}} = 2 + (\alpha Z)\,A'_{n\kappa}(\alpha Z)/A_{n\kappa}(\alpha Z)$, yielding
+2. **Preliminary point-nucleus sensitivity estimate of $\Delta E_{\mathrm{NHM}}$ to $\alpha$ and $m_e/m_p$ (motivated by `arXiv:2608.08133`, p. 3).** In the perturbative regime $x \ll 1$, $\Delta E_{\mathrm{NHM}} \simeq V_{21}^2/\Delta E_{\mathrm{nuc}}$ with $V_{21} \propto \alpha(\alpha Z)^3 A_{n\kappa}(\alpha Z)(m_e/m_p)\,d$. Referenced to an optical atomic clock (units of $\mathrm{Ry} \propto \alpha^2 m_e c^2$), the point-nucleus logarithmic derivative of a hyperfine splitting is $K_\alpha^{\mathrm{HFS}} = 2 + (\alpha Z)\,A'_{n\kappa}(\alpha Z)/A_{n\kappa}(\alpha Z)$, yielding
    $$
    K_\alpha^{\mathrm{NHM}} \equiv \frac{\partial \ln(\Delta E_{\mathrm{NHM}}/\mathrm{Ry})}{\partial \ln\alpha} = 2 K_\alpha^{\mathrm{HFS}} - K_\alpha^{\mathrm{nuc}} + K_\alpha^{B(M1)}, \qquad
    K_\mu^{\mathrm{NHM}} = 2 \quad (\text{fixed } d, g_I).

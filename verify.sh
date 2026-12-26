@@ -7,3 +7,4 @@ export MKL_NUM_THREADS=1
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 python3 -B verify.py
+python3 -B verify.py --tamper

@@ -27,7 +27,9 @@ import gzip
 import hashlib
 import json
 import math
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import flint
@@ -56,6 +58,8 @@ def gate1_manifests() -> tuple[int, int]:
     if not manifest_path.is_file():
         fail("manifest.json missing")
     manifest = json.loads(manifest_path.read_text())
+    if manifest.get("problem") != "PC-002756":
+        fail(f"manifest problem mismatch: {manifest.get('problem')}")
     files = manifest.get("files", {})
     if len(files) < 15:
         fail(f"manifest.json unexpectedly small ({len(files)} entries)")
@@ -449,7 +453,7 @@ def gate5_theorem3(replay: dict) -> dict:
         fail("Exact 3-sigma sample-size optimality check failed for 229Th85+")
 
     print(
-        f"PASS [gate5] Thm3 exact: Gamma/UMVUE/CRLB/optimal-window + N_3sig(b*d<0 vs >0): "
+        f"PASS [gate5] Thm3 background: Gamma/UMVUE/CRLB/optimal-window + idealized fixed-nuisance ~50%-power N_3sig: "
         f"85+={st['229Th85+']['n_exact_3sig_median_1u2l']}, 87+={st['229Th87+']['n_exact_3sig_median_1u2l']}, "
         f"89+={st['229Th89+']['n_exact_3sig_median_1u2l']}"
     )
@@ -510,62 +514,116 @@ def gate6_theorem4(arb: dict) -> dict:
     }
 
 
+def run_verification(repo: Path) -> dict:
+    global REPO
+    prev_repo = REPO
+    REPO = repo
+    try:
+        repo_files, archive_files = gate1_manifests()
+        replay = json.loads((REPO / "data" / "slurm_replay_summary.json").read_text())
+        tables = json.loads((REPO / "data" / "th229_nhm_tables.json").read_text())
+        arb = json.loads((REPO / "data" / "arb_certificates.json").read_text())
+
+        s2 = gate2_archive_audit(replay)
+        s3 = gate3_theorem1(tables, arb, replay)
+        s4 = gate4_theorem2(tables, arb)
+        s5 = gate5_theorem3(replay)
+        s6 = gate6_theorem4(arb)
+
+        m89 = tables["modern_2026_ions"]["229Th89+"]
+        m87 = tables["modern_2026_ions"]["229Th87+"]
+        m85 = tables["modern_2026_ions"]["229Th85+"]
+
+        summary = {
+            "problem": "PC-002756",
+            "claim_type": "partial_result",
+            "repo_manifest_files": repo_files,
+            "archive_manifest_files": archive_files,
+            "archived_rows": s2["archived_rows"],
+            "archived_max_det_rel_err": f"{s2['archived_max_det_rel_err']:.2e}",
+            "archived_max_mc_q97p5_rel_err": f"{s2['archived_max_mc_q97p5_rel_err']:.6f}",
+            "archived_true_tau_in_mc95ci": s2["archived_true_tau_in_mc95ci"],
+            "slurm_rng_exact_matches": s2["slurm_rng_exact_matches"],
+            "thm1_20x20_sweep_sets": s3["thm1_20x20_sweep_sets"],
+            "thm1_20x20_max_rate_rel_err": f"{s3['thm1_20x20_max_rate_rel_err']:.2e}",
+            "thm1_2s_1s_dirac_ratio": s3["thm1_2s_1s_dirac_ratio"],
+            "thm1_2p12_1s_dirac_ratio": s3["thm1_2p12_1s_dirac_ratio"],
+            "shabaev_tab4_max_rel_flip_pct": s3["shabaev_tab4_max_rel_flip_pct"],
+            "shabaev_tab4_max_rel_phys_pct": s3["shabaev_tab4_max_rel_phys_pct"],
+            "zheng_r1r2_bias_wn_ghz": s4["zheng_r1r2_bias_wn_ghz"],
+            "zheng_dwn_exact_ghz": s4["zheng_dwn_exact_ghz"],
+            "zheng_dwn_printed_bug_ghz": s4["zheng_dwn_printed_bug_ghz"],
+            "zheng_d_wn_d_eps_g1s_exact": s4["zheng_d_wn_d_eps_g1s_exact"],
+            "zheng_d_wn_d_eps_g1s_bug": s4["zheng_d_wn_d_eps_g1s_bug"],
+            "brandau_dE_NHM_ratio_89_87": s4["brandau_dE_NHM_ratio_89_87"],
+            "n_3sig_sign_85plus": s5["n_3sig_sign_85plus"],
+            "n_3sig_sign_87plus": s5["n_3sig_sign_87plus"],
+            "n_3sig_sign_89plus": s5["n_3sig_sign_89plus"],
+            "thm4_K_alpha_HFS_1s_pt": s6["thm4_K_alpha_HFS_1s_pt"],
+            "thm4_K_alpha_NHM_1s_pt_fixed_d": s6["thm4_K_alpha_NHM_1s_pt_fixed_d"],
+            "tau_89plus_2up_s_B022": round(m89["tau_2up_s"], 5),
+            "tau_87plus_2up_s_B022": round(m87["tau_2up_s"], 5),
+            "tau_85plus_1up_phys_s_B022": round(m85["tau_1up_s"], 3),
+        }
+
+        sum_path = REPO / "summary.json"
+        if not sum_path.is_file():
+            fail("summary.json missing")
+        disk_sum = json.loads(sum_path.read_text())
+        if disk_sum != summary:
+            fail(f"summary.json mismatch:\n  disk={disk_sum}\n  calc={summary}")
+        print("PASS [gate7] summary.json matches recomputed SUMMARY_JSON identically")
+        print("SUMMARY_JSON: " + json.dumps(summary, sort_keys=True))
+        return summary
+    finally:
+        REPO = prev_repo
+
+
+def run_tamper_suite() -> int:
+    targets = [
+        ("T01_manifest_sha", "manifest.json", lambda b: b.replace(b'"PC-002756"', b'"PC-999999"', 1)),
+        ("T02_archive_manifest", "data/archive_manifest.json", lambda b: b.replace(b"12288", b"12287", 1)),
+        ("T03_archive_shard0", "archive/results_0.json.gz", lambda b: b[:-1] + bytes([b[-1] ^ 1])),
+        ("T04_archive_solve_py", "archive/solve.py", lambda b: b + b"\n# tamper\n"),
+        ("T05_solve_fixed_py", "solve_fixed.py", lambda b: b + b"\n# tamper\n"),
+        ("T06_slurm_replay_rng", "data/slurm_replay_summary.json", lambda b: b.replace(b'"rng_exact_matches": 12288', b'"rng_exact_matches": 12287', 1)),
+        ("T07_thm1_20x20_sets", "data/slurm_replay_summary.json", lambda b: b.replace(b'"parameter_sets": 200', b'"parameter_sets": 199', 1)),
+        ("T08_thm1_shabaev_tab4", "data/th229_nhm_tables.json", lambda b: b.replace(b"0.00374", b"0.00185", 1)),
+        ("T09_thm1_arb_dirac_ratio", "data/arb_certificates.json", lambda b: b.replace(b'"thm1_ratio_2s_1s_pt": "[0.174', b'"thm1_ratio_2s_1s_pt": "[0.125', 1)),
+        ("T10_thm2_zheng_bias", "data/th229_nhm_tables.json", lambda b: b.replace(b"35.916184276966774", b"0.000000000000000", 1)),
+        ("T11_thm2_brandau_ratio", "data/th229_nhm_tables.json", lambda b: b.replace(b"36.13500787614588", b"3900.0", 1)),
+        ("T12_thm3_n3sig_85plus", "data/slurm_replay_summary.json", lambda b: b.replace(b'"n_asym_3sig_1u2l": 19', b'"n_asym_3sig_1u2l": 18', 1)),
+        ("T13_thm4_bound_flag", "data/arb_certificates.json", lambda b: b.replace(b'"thm4_bound_holds": true', b'"thm4_bound_holds": false', 1)),
+        ("T14_summary_json", "summary.json", lambda b: b.replace(b'"partial_result"', b'"full_result"', 1)),
+    ]
+    caught = 0
+    import contextlib, io
+    with tempfile.TemporaryDirectory() as td:
+        for name, rel, mutate in targets:
+            dst = Path(td) / name
+            shutil.copytree(REPO, dst, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+            tp = dst / rel
+            orig = tp.read_bytes()
+            new = mutate(orig)
+            if new == orig:
+                print(f"FAIL {name}: tamper was a no-op")
+                return 1
+            tp.write_bytes(new)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    run_verification(dst)
+                print(f"FAIL {name}: NOT CAUGHT")
+            except (SystemExit, Exception) as exc:
+                caught += 1
+                print(f"TAMPER_CAUGHT {name}: {type(exc).__name__}")
+    print(f"TAMPER_TESTS_REJECTED={caught}/{len(targets)}")
+    return 0 if caught == len(targets) else 1
+
+
 def main() -> None:
-    repo_files, archive_files = gate1_manifests()
-    replay = json.loads((REPO / "data" / "slurm_replay_summary.json").read_text())
-    tables = json.loads((REPO / "data" / "th229_nhm_tables.json").read_text())
-    arb = json.loads((REPO / "data" / "arb_certificates.json").read_text())
-
-    s2 = gate2_archive_audit(replay)
-    s3 = gate3_theorem1(tables, arb, replay)
-    s4 = gate4_theorem2(tables, arb)
-    s5 = gate5_theorem3(replay)
-    s6 = gate6_theorem4(arb)
-
-    m89 = tables["modern_2026_ions"]["229Th89+"]
-    m87 = tables["modern_2026_ions"]["229Th87+"]
-    m85 = tables["modern_2026_ions"]["229Th85+"]
-
-    summary = {
-        "problem": "PC-002756",
-        "claim_type": "partial_result",
-        "repo_manifest_files": repo_files,
-        "archive_manifest_files": archive_files,
-        "archived_rows": s2["archived_rows"],
-        "archived_max_det_rel_err": f"{s2['archived_max_det_rel_err']:.2e}",
-        "archived_max_mc_q97p5_rel_err": f"{s2['archived_max_mc_q97p5_rel_err']:.6f}",
-        "archived_true_tau_in_mc95ci": s2["archived_true_tau_in_mc95ci"],
-        "slurm_rng_exact_matches": s2["slurm_rng_exact_matches"],
-        "thm1_20x20_sweep_sets": s3["thm1_20x20_sweep_sets"],
-        "thm1_20x20_max_rate_rel_err": f"{s3['thm1_20x20_max_rate_rel_err']:.2e}",
-        "thm1_2s_1s_dirac_ratio": s3["thm1_2s_1s_dirac_ratio"],
-        "thm1_2p12_1s_dirac_ratio": s3["thm1_2p12_1s_dirac_ratio"],
-        "shabaev_tab4_max_rel_flip_pct": s3["shabaev_tab4_max_rel_flip_pct"],
-        "shabaev_tab4_max_rel_phys_pct": s3["shabaev_tab4_max_rel_phys_pct"],
-        "zheng_r1r2_bias_wn_ghz": s4["zheng_r1r2_bias_wn_ghz"],
-        "zheng_dwn_exact_ghz": s4["zheng_dwn_exact_ghz"],
-        "zheng_dwn_printed_bug_ghz": s4["zheng_dwn_printed_bug_ghz"],
-        "zheng_d_wn_d_eps_g1s_exact": s4["zheng_d_wn_d_eps_g1s_exact"],
-        "zheng_d_wn_d_eps_g1s_bug": s4["zheng_d_wn_d_eps_g1s_bug"],
-        "brandau_dE_NHM_ratio_89_87": s4["brandau_dE_NHM_ratio_89_87"],
-        "n_3sig_sign_85plus": s5["n_3sig_sign_85plus"],
-        "n_3sig_sign_87plus": s5["n_3sig_sign_87plus"],
-        "n_3sig_sign_89plus": s5["n_3sig_sign_89plus"],
-        "thm4_K_alpha_HFS_1s_pt": s6["thm4_K_alpha_HFS_1s_pt"],
-        "thm4_K_alpha_NHM_1s_pt_fixed_d": s6["thm4_K_alpha_NHM_1s_pt_fixed_d"],
-        "tau_89plus_2up_s_B022": round(m89["tau_2up_s"], 5),
-        "tau_87plus_2up_s_B022": round(m87["tau_2up_s"], 5),
-        "tau_85plus_1up_phys_s_B022": round(m85["tau_1up_s"], 3),
-    }
-
-    sum_path = REPO / "summary.json"
-    if not sum_path.is_file():
-        fail("summary.json missing")
-    disk_sum = json.loads(sum_path.read_text())
-    if disk_sum != summary:
-        fail(f"summary.json mismatch:\n  disk={disk_sum}\n  calc={summary}")
-    print("PASS [gate7] summary.json matches recomputed SUMMARY_JSON identically")
-    print("SUMMARY_JSON: " + json.dumps(summary, sort_keys=True))
+    if len(sys.argv) > 1 and sys.argv[1] == "--tamper":
+        raise SystemExit(run_tamper_suite())
+    run_verification(REPO)
 
 
 if __name__ == "__main__":
