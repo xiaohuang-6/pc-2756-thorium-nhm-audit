@@ -9,13 +9,13 @@ Runs 7 independent gates with zero network access and zero cluster paths:
      Eqs. (9)-(13) and g-factor Eq. (15), exact 20x20 uncoupled-basis diagonalization,
      radiative sum rules, Dirac A(alpha*Z) 80-dps Arb enclosures, dark-channel node,
      and 75-entry Shabaev SM Table IV sign audit.
-  4. Theorem 2: exact SymPy inversion of Zheng (2026) [arXiv:2606.15180] Eqs. (1)-(6),
-     consistency invariant Eq. (7), differential-BW R_1/R_2 bug (+35.92 GHz bias),
-     16-variable Jacobian & covariance Table S4, Table S1 8226/8266 GHz typo,
-     Eq. (S31) interference sign, and Brandau (2026) [arXiv:2608.08133] 36.1 vs ~3900 ratio.
+  4. Theorem 2: exact SymPy inversion of Zheng (2026) [arXiv:2606.15180] Eqs. (1)-(6) as printed,
+     consistency invariant Eq. (7), internal inconsistency vs printed Eqs. (13)-(14) (35.92 GHz diff)
+     plus common off-diagonal element check (~22 GHz offset), 16-variable Jacobian & Table S4,
+     Table S1 8226/8266 GHz typo, Eq. (S31) sign, and Brandau (2026) [arXiv:2608.08133] 36.1 vs ~3900 ratio.
   5. Theorem 3: exact Gamma(N, Gamma/N) = chi2_{2N}/(2N*Gamma) quantiles, UMVUE rate bias,
-     type-I right-censored Fisher CRLB, optimal window Lambert-type equation, and
-     3-sigma sign-test sample sizes across 229Th85+/87+/89+.
+     type-I right-censored Fisher CRLB, optimal window Lambert-type equation, and idealized
+     fixed-nuisance ~50%-power N_3sig using the TOTAL 1up decay rate across 229Th85+/87+/89+.
   6. Theorem 4: SymPy + 80-dps Arb proof of |b - b0| <= (3/2)|b0|^3 and
      |dE_NHM - V^2/D| <= V^4/D^3, plus K_alpha^{HFS} and K_alpha^{NHM} (fixed d).
   7. Summary cross-check against summary.json and emission of canonical SUMMARY_JSON line.
@@ -294,6 +294,7 @@ def gate3_theorem1(tables: dict, arb: dict, replay: dict) -> dict:
         fail("Shabaev Table IV row count != 15")
     max_f = 0.0
     max_p = 0.0
+    max_flip_vs_phys: dict[str, list[float]] = {nm: [0.0] * 5 for nm in ("229Th89+", "229Th87+", "229Th85+")}
     for row in sa["rows"]:
         ion = sf.SHABAEV_2022_IONS[row["ion"]]
         rp = sf.nhm_solve_analytic(ion["ge"], ion["V11_pub"], ion["V22_pub"], ion["V21_per_d"], 8.28, row["b_wu"], 0.360, -0.37, ion["dg_hfs"], bd_sign=-1)
@@ -306,14 +307,24 @@ def gate3_theorem1(tables: dict, arb: dict, replay: dict) -> dict:
                 fail(f"rates_flip mismatch in th229_nhm_tables.json for {row['ion']} {row['b_wu']} {tr}")
             max_f = max(max_f, abs(sm - rf["rates_s1"][tr]) / rf["rates_s1"][tr] * 100.0)
             max_p = max(max_p, abs(sm - rp["rates_s1"][tr]) / rp["rates_s1"][tr] * 100.0)
+            rel_fp = abs(rf["rates_s1"][tr] - rp["rates_s1"][tr]) / rp["rates_s1"][tr] * 100.0
+            max_flip_vs_phys[row["ion"]][k] = max(max_flip_vs_phys[row["ion"]][k], rel_fp)
     if max_f > 0.6 or max_p < 100.0:
         fail(f"Shabaev 75-entry audit unexpected: flip={max_f}%, phys={max_p}%")
+    # Verify exact flipped-vs-physical differences (distinct from 3-digit printing rounding)
+    if max_flip_vs_phys["229Th89+"][1] > 0.008 or max_flip_vs_phys["229Th89+"][2] > 0.008:
+        fail(f"89+ 3l->2l / 1u->2u flip-vs-phys unexpectedly large: {max_flip_vs_phys['229Th89+']}")
+    if max_flip_vs_phys["229Th87+"][1] > 0.002 or max_flip_vs_phys["229Th87+"][2] > 0.002:
+        fail(f"87+ 3l->2l / 1u->2u flip-vs-phys unexpectedly large: {max_flip_vs_phys['229Th87+']}")
     if float(arb["thm1_sum_rule_nuclear_res"]) > 1e-78 or float(arb["thm1_sum_rule_electronic_res"]) > 1e-78:
         fail("Arb sum rule residual exceeds 1e-78")
 
     print(
         f"PASS [gate3] Thm1 exact: 5 M1 eqs + g-factor + sum rules + 200x20x20 sweep + 80-dps Arb Dirac "
-        f"(2s/1s={float(r21.mid()):.6f}) + Shabaev SM TabIV 75 entries (flip={max_f:.3f}%, phys={max_p:.2f}%)"
+        f"(2s/1s={float(r21.mid()):.6f}) + Shabaev SM TabIV 75 entries (rounding<= {max_f:.3f}%, "
+        f"flip-vs-phys 89+={max_flip_vs_phys['229Th89+'][3]:.2f}%/{max_flip_vs_phys['229Th89+'][4]:.2f}%/{max_flip_vs_phys['229Th89+'][0]:.2f}%/<=0.007%, "
+        f"87+={max_flip_vs_phys['229Th87+'][3]:.2f}%/{max_flip_vs_phys['229Th87+'][4]:.2f}%/{max_flip_vs_phys['229Th87+'][0]:.2f}%/<=0.001%, "
+        f"85+={max_flip_vs_phys['229Th85+'][3]:.2f}%)"
     )
     return {
         "thm1_20x20_sweep_sets": sw["parameter_sets"],
@@ -322,6 +333,12 @@ def gate3_theorem1(tables: dict, arb: dict, replay: dict) -> dict:
         "thm1_2p12_1s_dirac_ratio": round(float(r2p.mid()), 6),
         "shabaev_tab4_max_rel_flip_pct": round(max_f, 3),
         "shabaev_tab4_max_rel_phys_pct": round(max_p, 2),
+        "shabaev_89_max_flip_vs_phys_2u3l_pct": round(max_flip_vs_phys["229Th89+"][3], 2),
+        "shabaev_89_max_flip_vs_phys_1u2l_pct": round(max_flip_vs_phys["229Th89+"][4], 2),
+        "shabaev_89_max_flip_vs_phys_2u2l_pct": round(max_flip_vs_phys["229Th89+"][0], 2),
+        "shabaev_87_max_flip_vs_phys_2u3l_pct": round(max_flip_vs_phys["229Th87+"][3], 2),
+        "shabaev_87_max_flip_vs_phys_1u2l_pct": round(max_flip_vs_phys["229Th87+"][4], 2),
+        "shabaev_87_max_flip_vs_phys_2u2l_pct": round(max_flip_vs_phys["229Th87+"][0], 2),
     }
 
 
@@ -399,13 +416,36 @@ def gate4_theorem2(tables: dict, arb: dict) -> dict:
     if abs(ba["exact_ratio_89_over_87"] - 36.135) > 0.01:
         fail("Brandau 2026 ratio check failed")
 
+    # D. Verify common off-diagonal element offset: Eqs. (1)-(6) mix T_g and T_m in the same F=2 shift;
+    #    with a single common T_21 = sqrt(T_g * T_m), the 10 T_g^2 + 15 T_m^2 formula is still offset by ~22.17 GHz.
+    tg2_v = p["T2s0"] * (1.0 - p["eps_g1s"] * p["Rg_2s"])
+    tm2_v = p["T2s0"] * (1.0 - p["eps_m1s"] * p["Rm_2s"])
+    tg3_v = p["T3s0"] * (1.0 - p["eps_g1s"] * p["Rg_3s"])
+    tm3_v = p["T3s0"] * (1.0 - p["eps_m1s"] * p["Rm_3s"])
+    t21_2_v, t21_3_v = math.sqrt(tg2_v * tm2_v), math.sqrt(tg3_v * tm3_v)
+    fr_cm = {
+        "wa1": (2 * math.sqrt(6) / 5) * p["mu_g"] * tg2_v + (p["T_M1"] ** 2 * t21_2_v ** 2) / (15 * p["omega_n"]),
+        "wb1": (2 * math.sqrt(6) / 5) * p["mu_g"] * tg3_v + (p["T_M1"] ** 2 * t21_3_v ** 2) / (15 * p["omega_n"]),
+        "wa2": -(4 * math.sqrt(6) / 9) * p["mu_m"] * tm2_v - (p["T_M1"] ** 2 * t21_2_v ** 2) / (15 * p["omega_n"]),
+        "wb2": -(4 * math.sqrt(6) / 9) * p["mu_m"] * tm3_v - (p["T_M1"] ** 2 * t21_3_v ** 2) / (15 * p["omega_n"]),
+        "wa3": p["omega_n"] + p["F2s"] * p["dr2"] - (5 * math.sqrt(6) / 18) * p["mu_m"] * tm2_v + (7 * math.sqrt(6) / 30) * p["mu_g"] * tg2_v + (p["T_M1"] ** 2 * t21_2_v ** 2) / (15 * p["omega_n"]),
+        "wb3": p["omega_n"] + p["F3s"] * p["dr2"] - (5 * math.sqrt(6) / 18) * p["mu_m"] * tm3_v + (7 * math.sqrt(6) / 30) * p["mu_g"] * tg3_v + (p["T_M1"] ** 2 * t21_3_v ** 2) / (15 * p["omega_n"]),
+    }
+    dwn_cm_10_15 = sf.zheng_2026_invert(fr_cm, p, use_printed_bug=False)["omega_n"] - p["omega_n"]
+    dwn_cm_39_14 = sf.zheng_2026_invert(fr_cm, p, use_printed_bug=True)["omega_n"] - p["omega_n"]
+    if abs(dwn_cm_10_15 - 22.1654) > 1e-2 or abs(dwn_cm_39_14 - 57.6302) > 1e-2:
+        fail(f"Zheng common-T21 check mismatch: {dwn_cm_10_15}, {dwn_cm_39_14}")
+
     print(
-        f"PASS [gate4] Thm2 exact: Zheng R1/R2 bias={za['bias_omega_n_ghz']:.4f} GHz, "
-        f"dwn_exact={za['uncertainties_uncorrelated']['exact']['omega_n']:.1f} GHz (printed {za['uncertainties_uncorrelated']['printed_bug']['omega_n']:.1f}), "
+        f"PASS [gate4] Thm2 audit: Zheng printed Eqs.(13)-(14) vs Eqs.(1)-(6) diff={za['bias_omega_n_ghz']:.4f} GHz "
+        f"(common sqrt(Tg*Tm) offset: 10Tg^2+15Tm^2={dwn_cm_10_15:+.2f} GHz, 39Tm^2-14Tg^2={dwn_cm_39_14:+.2f} GHz), "
+        f"dwn_printed_inv={za['uncertainties_uncorrelated']['exact']['omega_n']:.1f} vs printed={za['uncertainties_uncorrelated']['printed_bug']['omega_n']:.1f} GHz, "
         f"S1 8226/8266 typo, S31 sign, Brandau ratio={ba['exact_ratio_89_over_87']:.2f} vs ~3900"
     )
     return {
-        "zheng_r1r2_bias_wn_ghz": round(za["bias_omega_n_ghz"], 4),
+        "zheng_eq13_14_vs_eq1_6_dwn_ghz": round(za["bias_omega_n_ghz"], 4),
+        "zheng_common_sqrt_tg_tm_10_15_dwn_ghz": round(dwn_cm_10_15, 4),
+        "zheng_common_sqrt_tg_tm_39_14_dwn_ghz": round(dwn_cm_39_14, 4),
         "zheng_dwn_exact_ghz": round(za["uncertainties_uncorrelated"]["exact"]["omega_n"], 1),
         "zheng_dwn_printed_bug_ghz": round(za["uncertainties_uncorrelated"]["printed_bug"]["omega_n"], 1),
         "zheng_d_wn_d_eps_g1s_exact": round(za["d_wn_d_eps_g1s_exact"], 2),
@@ -438,29 +478,44 @@ def gate5_theorem3(replay: dict) -> dict:
                 fail(f"optimal window eq failed for c={c}")
 
     st = {r["ion"]: r for r in ml["sign_test_sample_sizes"]}
-    for nm in ("229Th85+", "229Th87+", "229Th89+"):
-        r = st[nm]
-        n_check = math.ceil(9.0 / (math.log(r["rate_ratio_1u2l"])) ** 2)
-        if n_check != r["n_asym_3sig_1u2l"]:
-            fail(f"N_3sig mismatch for {nm}")
-    # Also independently verify exact median 3-sigma bound for 229Th85+
-    r85 = st["229Th85+"]
-    n_ex = r85["n_exact_3sig_median_1u2l"]
     a_3s = float(norm.sf(3.0))
-    ok_n = (float(chi2.ppf(0.5, 2 * n_ex)) / r85["w_1u2l_phys"]) < (float(chi2.ppf(a_3s, 2 * n_ex)) / r85["w_1u2l_flip"])
-    ok_nm1 = (float(chi2.ppf(0.5, 2 * (n_ex - 1))) / r85["w_1u2l_phys"]) < (float(chi2.ppf(a_3s, 2 * (n_ex - 1))) / r85["w_1u2l_flip"])
-    if not (ok_n and not ok_nm1):
-        fail("Exact 3-sigma sample-size optimality check failed for 229Th85+")
+
+    def n3sig_total(g_hi: float, g_lo: float) -> tuple[int, int]:
+        n_asym = math.ceil(9.0 / (math.log(g_hi / g_lo)) ** 2)
+        n = max(2, n_asym - 50)
+        while True:
+            if float(chi2.ppf(0.5, 2 * n)) / g_hi < float(chi2.ppf(a_3s, 2 * n)) / g_lo:
+                while n > 2 and float(chi2.ppf(0.5, 2 * (n - 1))) / g_hi < float(chi2.ppf(a_3s, 2 * (n - 1))) / g_lo:
+                    n -= 1
+                return n, n_asym
+            n += 1
+
+    n_tot_1up = {}
+    n_tot_2up = {}
+    for nm, exp_1u in (("229Th85+", 24), ("229Th87+", 1950), ("229Th89+", 73208)):
+        r = st[nm]
+        g1_p, g1_f = 1.0 / r["tau_1up_phys_s"], 1.0 / r["tau_1up_flip_s"]
+        n1, _ = n3sig_total(g1_p, g1_f)
+        if n1 != exp_1u:
+            fail(f"total 1up N_3sig mismatch for {nm}: {n1} != {exp_1u}")
+        ok_n = (float(chi2.ppf(0.5, 2 * n1)) / g1_p) < (float(chi2.ppf(a_3s, 2 * n1)) / g1_f)
+        ok_nm1 = (float(chi2.ppf(0.5, 2 * (n1 - 1))) / g1_p) < (float(chi2.ppf(a_3s, 2 * (n1 - 1))) / g1_f)
+        if not (ok_n and not ok_nm1):
+            fail(f"total 1up N_3sig optimality check failed for {nm}")
+        n_tot_1up[nm] = n1
+        g2_p, g2_f = 1.0 / r["tau_2up_phys_s"], 1.0 / r["tau_2up_flip_s"]
+        n2, _ = n3sig_total(g2_f, g2_p)
+        n_tot_2up[nm] = n2
 
     print(
-        f"PASS [gate5] Thm3 background: Gamma/UMVUE/CRLB/optimal-window + idealized fixed-nuisance ~50%-power N_3sig: "
-        f"85+={st['229Th85+']['n_exact_3sig_median_1u2l']}, 87+={st['229Th87+']['n_exact_3sig_median_1u2l']}, "
-        f"89+={st['229Th89+']['n_exact_3sig_median_1u2l']}"
+        f"PASS [gate5] Thm3 background: Gamma/UMVUE/CRLB/optimal-window + idealized fixed-nuisance ~50%-power N_3sig (TOTAL 1up rate): "
+        f"85+={n_tot_1up['229Th85+']}, 87+={n_tot_1up['229Th87+']}, 89+={n_tot_1up['229Th89+']} "
+        f"(total 2up: {n_tot_2up['229Th85+']}/{n_tot_2up['229Th87+']}/{n_tot_2up['229Th89+']})"
     )
     return {
-        "n_3sig_sign_85plus": st["229Th85+"]["n_exact_3sig_median_1u2l"],
-        "n_3sig_sign_87plus": st["229Th87+"]["n_exact_3sig_median_1u2l"],
-        "n_3sig_sign_89plus": st["229Th89+"]["n_exact_3sig_median_1u2l"],
+        "n_3sig_total_1up_85plus": n_tot_1up["229Th85+"],
+        "n_3sig_total_1up_87plus": n_tot_1up["229Th87+"],
+        "n_3sig_total_1up_89plus": n_tot_1up["229Th89+"],
     }
 
 
@@ -550,15 +605,23 @@ def run_verification(repo: Path) -> dict:
             "thm1_2p12_1s_dirac_ratio": s3["thm1_2p12_1s_dirac_ratio"],
             "shabaev_tab4_max_rel_flip_pct": s3["shabaev_tab4_max_rel_flip_pct"],
             "shabaev_tab4_max_rel_phys_pct": s3["shabaev_tab4_max_rel_phys_pct"],
-            "zheng_r1r2_bias_wn_ghz": s4["zheng_r1r2_bias_wn_ghz"],
+            "shabaev_89_max_flip_vs_phys_2u3l_pct": s3["shabaev_89_max_flip_vs_phys_2u3l_pct"],
+            "shabaev_89_max_flip_vs_phys_1u2l_pct": s3["shabaev_89_max_flip_vs_phys_1u2l_pct"],
+            "shabaev_89_max_flip_vs_phys_2u2l_pct": s3["shabaev_89_max_flip_vs_phys_2u2l_pct"],
+            "shabaev_87_max_flip_vs_phys_2u3l_pct": s3["shabaev_87_max_flip_vs_phys_2u3l_pct"],
+            "shabaev_87_max_flip_vs_phys_1u2l_pct": s3["shabaev_87_max_flip_vs_phys_1u2l_pct"],
+            "shabaev_87_max_flip_vs_phys_2u2l_pct": s3["shabaev_87_max_flip_vs_phys_2u2l_pct"],
+            "zheng_eq13_14_vs_eq1_6_dwn_ghz": s4["zheng_eq13_14_vs_eq1_6_dwn_ghz"],
+            "zheng_common_sqrt_tg_tm_10_15_dwn_ghz": s4["zheng_common_sqrt_tg_tm_10_15_dwn_ghz"],
+            "zheng_common_sqrt_tg_tm_39_14_dwn_ghz": s4["zheng_common_sqrt_tg_tm_39_14_dwn_ghz"],
             "zheng_dwn_exact_ghz": s4["zheng_dwn_exact_ghz"],
             "zheng_dwn_printed_bug_ghz": s4["zheng_dwn_printed_bug_ghz"],
             "zheng_d_wn_d_eps_g1s_exact": s4["zheng_d_wn_d_eps_g1s_exact"],
             "zheng_d_wn_d_eps_g1s_bug": s4["zheng_d_wn_d_eps_g1s_bug"],
             "brandau_dE_NHM_ratio_89_87": s4["brandau_dE_NHM_ratio_89_87"],
-            "n_3sig_sign_85plus": s5["n_3sig_sign_85plus"],
-            "n_3sig_sign_87plus": s5["n_3sig_sign_87plus"],
-            "n_3sig_sign_89plus": s5["n_3sig_sign_89plus"],
+            "n_3sig_total_1up_85plus": s5["n_3sig_total_1up_85plus"],
+            "n_3sig_total_1up_87plus": s5["n_3sig_total_1up_87plus"],
+            "n_3sig_total_1up_89plus": s5["n_3sig_total_1up_89plus"],
             "thm4_K_alpha_HFS_1s_pt": s6["thm4_K_alpha_HFS_1s_pt"],
             "thm4_K_alpha_NHM_1s_pt_fixed_d": s6["thm4_K_alpha_NHM_1s_pt_fixed_d"],
             "tau_89plus_2up_s_B022": round(m89["tau_2up_s"], 5),
